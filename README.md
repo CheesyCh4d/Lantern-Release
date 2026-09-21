@@ -4,6 +4,72 @@ Downloadable builds of **Lantern**, a tool for connecting to PowerSchool and run
 
 This repository hosts release binaries only. Each version is published under [**Releases**](../../releases) with installers for macOS, Windows, and Linux.
 
+## What is Lantern?
+
+Lantern gives educators (Administrators, Principals, Counselors, Teachers, etc) an easy to use interface for running SQL reports against PowerSchool.
+Lantern does not collect or share your data, and it never will.
+
+### Front end features
+
+- Report Categorization & Favoriting
+- Scheduled Report runs and delivery via SFTP/email
+  - Every run records where it went — recipients, or server and file name — alongside the row
+    count and duration
+- The ability to Follow report creators
+- Build, Save, and Export Pivot Tables based on report results
+- Build, Save, and Export Charts based on pivot table results
+- Share report results via direct link
+- Curated list of ready to run reports for every district
+- Interface scale, accent colour and editor layout follow your account across machines
+- Password reset by email, when a mail server is configured
+
+### Publishing to PowerSchool
+
+- Turn any saved report into a page inside PowerSchool itself, under **Data and Reporting →
+  Lantern Reports**
+- Lantern builds the installable plugin: the menu page, a page per report, and `plugin.xml`
+- Per-report page layout — title, column headings, order, alignment, header colour, and
+  whether a page returns district-wide rows, one school's, or both
+- Test a page against a chosen school before publishing it
+- Staff run the reports in PowerSchool with their own PowerSchool permissions; nothing is
+  pasted or configured on their side
+
+### Back end features
+
+- Multiple connection methods
+  - Lantern reaches PowerSchool directly on the district network, over a device VPN, through
+    an SSH jump host, or via a Tailscale/Headscale subnet router
+  - Staff reach Lantern on the district network, or from anywhere through a Cloudflare Tunnel
+- User Account Management
+  - One session per user; an admin can cut off access immediately by disabling the account
+- Location Management
+- The ability to Hairpin data to Powerschool via AutoComm
+- The ability to Hairpin data to Lantern
+- SFTP Connection Management
+  - Store multiple SFTP connections in order to meet your district's needs
+- Database Connection Management
+  - Connect directly or use Bitwarden Secrets Manager to mask your connection information
+- Backup and restore
+  - Lantern backs itself up before every update and keeps the recent ones; restore from the
+    list or from a file you downloaded
+- Exportable Audit Log
+- Read-only views over Lantern's own metadata, queryable by an admin from the editor
+- Pre-configured templates for building t-list SQL reports
+- In-app Setup Guide, and a setup checklist built from your deployment answers
+
+### Database Administrator features
+
+- Full IDE for writing code directly in Lantern
+- Ability to browse, search, and favorite all database tables
+- Full Data Dictionary integration for PowerSchool
+- Save code written often as "Snippets"
+- Joins written often can be saved and reused
+  - Lantern will suggest saving Joins if they're not in your catalogue
+- "PII" flag and configuration per report
+- Export query results in multiple formats, or move directly to the Pivot Table & Chart Builder
+- Supports connecting to Github for report syncing to Lantern
+
+
 ## Download
 
 Grab the latest build from the [Releases page](../../releases/latest):
@@ -30,10 +96,16 @@ chmod +x Lantern-<version>-x86_64.AppImage
 
 ### Running it in Docker
 
-`docker-stack-<version>.tgz` is a Compose stack that builds this release by tag. It includes the
-transport your district needs — an F5/OpenConnect VPN for PowerSchool-hosted districts, an SSH
-jump host, or a Tailscale/Headscale subnet router — selected by profile, and a health endpoint
-that reports each path separately. `docker/README.md` inside the archive covers the detail.
+`docker-stack-<version>.tgz` is a Compose stack that builds this release by tag.
+
+It carries a client for each way of reaching PowerSchool, started by profile: an
+F5/OpenConnect VPN for PowerSchool-hosted districts, an SSH jump host, or a
+Tailscale/Headscale subnet router. A host already on the district network needs none of them.
+You supply the credentials — a VPN account, a jump host, an auth key — in `.env`; the stack
+runs the client, it does not get you the access.
+
+It also runs a health endpoint that reports each path separately, opening a real connection to
+your Oracle listener through the tunnel.
 
 ## Setting up
 
@@ -49,59 +121,21 @@ reaches PowerSchool. From your answers it builds a checklist of only the steps t
 It will tell you what it needs and what to do next; it
 cannot do those parts for you.
 
-## What is Lantern?
+## Your data
 
-Lantern gives educators (Principals, Counselors, Teachers, etc) an easy to use interface for running SQL reports against PowerSchool.
+**Lantern never takes data from your SIS for itself, and never shares anything with a third
+party. Ever.**
 
-### Front end features
+Reports run fresh every time. Results are displayed or delivered where you send them, then
+discarded — nothing is cached, snapshotted, or kept between runs. Lantern is an interface to
+your database, not a copy of it. No student record is ever written into Lantern, and no
+district data is ever sent to us or to anyone else.
 
-- Report Categorization & Favoriting
-- Scheduled Report runs and delivery via SFTP/email
-  - Every run records where it went — recipients, or server and file name — alongside the row
-    count and duration
-- The ability to Follow report creators
-- Build, Save, and Export Pivot Tables based on report results
-- Build, Save, and Export Charts based on pivot table results
-- Share report results via direct link
-- Curated list of ready to run reports for every district
-- Interface scale, accent colour and editor layout follow your account across machines
+Lantern runs on a machine you control and connects to your PowerSchool database directly. What
+it keeps there is its own: staff accounts, the reports and schedules people have built, and an
+audit log of who did what and when — which records the action, never the data involved.
 
-### Back end features
-
-- Multiple connection methods
-  - Direct on the district network, Cloudflare Tunnel, device VPN, SSH jump host, or a
-    Tailscale/Headscale subnet router
-- User Account Management
-  - One session per user; an admin can cut off access immediately by disabling the account
-- Location Management
-- The ability to Hairpin data to Powerschool via AutoComm
-- The ability to Hairpin data (users, locations) to Lantern
-- SFTP Connection Management
-  - Store multiple SFTP connections in order to meet your district's needs
-- Database Connection Management
-  - Connect directly or use Bitwarden Secrets Manager to mask your connection information
-- Exportable Audit Log
-- Ability for admin to run SQL against Lantern's internal database
-- Pre-configured templates for building t-list SQL reports
-- SSO via Google or Microsoft OIDC
-- In-app Setup Guide, and a setup checklist built from your deployment answers
-
-### Database Administrator features
-
-- Full IDE for writing code directly in Lantern
-- Ability to browse, search, and favorite all database tables
-- Full Data Dictionary integration for PowerSchool
-- Save code written often as "Snippets"
-- Joins written often can be saved and reused
-  - Lantern will suggest saving Joins if they're not in your catalogue
-- "PII" flag and configuration per report
-- Export query results in multiple formats, or move directly to the Pivot Table & Chart Builder
-- Supports connecting to Github for report syncing to Lantern
-
-Lantern does not collect or store any student information. Lantern does not collect or store any user information. Your district, your data.
-
-Reports run fresh every time. Results are displayed or delivered and then discarded — nothing is
-cached or stored between runs.
+Two things reach us, and neither carries district data: a check that the licence is current, and a check for a newer version.
 
 **A valid license is required to run reports against live data.**
 
